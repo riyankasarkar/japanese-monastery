@@ -1,12 +1,12 @@
-\# 🌙 THE SILENT SANCTUARY
+# 🌙 THE SILENT SANCTUARY
 
 
 
-\### An Immersive 3D Japanese Sanctuary Experience
+### An Immersive 3D Japanese Sanctuary Experience
 
 
 
-\*\*THE SILENT SANCTUARY\*\* is an interactive 3D website inspired by the peaceful beauty of traditional Japanese architecture, moonlit landscapes, gardens and nature.
+**THE SILENT SANCTUARY** is an interactive 3D website inspired by the peaceful beauty of traditional Japanese architecture, moonlit landscapes, gardens and nature.
 
 
 
@@ -14,23 +14,23 @@ Explore a fictional Japanese sanctuary through an immersive camera journey, disc
 
 
 
-\---
+---
 
 
 
-\## 🌸 Project Preview
+## 🌸 Project Preview
 
 
 
-!\[The Silent Sanctuary - Homepage](src/Screenshots/Home.png)
+![The Silent Sanctuary - Homepage](src/Screenshots/Home.png)
 
 
 
-\---
+---
 
 
 
-\## ✨ About the Project
+## ✨ About the Project
 
 
 
@@ -50,15 +50,15 @@ The visual concept revolves around a peaceful sanctuary beneath a moonlit night 
 
 
 
-\---
+---
 
 
 
-\## 🏯 Explore the Sanctuary
+## 🏯 Explore the Sanctuary
 
 
 
-\### 1. The Monastery – Ground Hall
+### 1. The Monastery – Ground Hall
 
 
 
@@ -66,11 +66,11 @@ Discover the traditional Japanese-inspired monastery and its spiritual interior.
 
 
 
-!\[Ground Hall](src/Screenshots/groundhall.png)
+![Ground Hall](src/Screenshots/groundhall.png)
 
 
 
-\### 2. The Ascent
+### 2. The Ascent
 
 
 
@@ -78,11 +78,11 @@ Travel through the monastery's staircase and explore its multi-level architectur
 
 
 
-!\[Ascent](src/Screenshots/Ascent.png)
+![Ascent](src/Screenshots/Ascent.png)
 
 
 
-\### 3. The Balcony
+### 3. The Balcony
 
 
 
@@ -90,11 +90,11 @@ Reach the upper balcony and experience the surrounding moonlit landscape.
 
 
 
-!\[Balcony](src/Screenshots/Balcony.png)
+![Balcony](src/Screenshots/Balcony.png)
 
 
 
-\### 4. The Flower Garden
+### 4. The Flower Garden
 
 
 
@@ -102,11 +102,11 @@ Explore a beautiful garden filled with Japanese-inspired flowers, greenery and p
 
 
 
-!\[Flower Garden](src/Screenshots/Flower\_Garden.png)
+![Flower Garden](src/Screenshots/Flower_Garden.png)
 
 
 
-\### 5. The Moon Walk
+### 5. The Moon Walk
 
 
 
@@ -114,11 +114,11 @@ Experience a magical moonlit environment surrounded by water, nature and atmosph
 
 
 
-!\[Moon Walk](src/Screenshots/Moon\_walk.png)
+![Moon Walk](src/Screenshots/Moon_walk.png)
 
 
 
-\### 6. The Waterfall
+### 6. The Waterfall
 
 
 
@@ -126,15 +126,15 @@ Discover the waterfall environment, with flowing water, natural rock formations 
 
 
 
-!\[Waterfall](src/Screenshots/Waterfall.png)
+![Waterfall](src/Screenshots/Waterfall.png)
 
 
 
-\---
+---
 
 
 
-\## ⭐ Key Features
+## ⭐ Key Features
 
 
 
@@ -170,11 +170,11 @@ Discover the waterfall environment, with flowing water, natural rock formations 
 
 
 
-\---
+---
 
 
 
-\## 🛠️ Technologies Used
+## 🛠️ Technologies Used
 
 
 
@@ -202,11 +202,11 @@ Discover the waterfall environment, with flowing water, natural rock formations 
 
 
 
-\---
+---
 
 
 
-\## 📂 Project Structure
+## 📂 Project Structure
 
 
 
@@ -234,9 +234,9 @@ japanese-monastery/
 
 │   │   ├── Balcony.png
 
-│   │   ├── Flower\_Garden.png
+│   │   ├── Flower_Garden.png
 
-│   │   ├── Moon\_walk.png
+│   │   ├── Moon_walk.png
 
 │   │   └── Waterfall.png
 
@@ -268,19 +268,19 @@ japanese-monastery/
 
 
 
-\*Note: This is a simplified overview of the project structure.\*
+*Note: This is a simplified overview of the project structure.*
 
 
 
-\---
+---
 
 
 
-\## 💻 Run the Project Locally
+## 💻 Run the Project Locally
 
 
 
-\### Prerequisites
+### Prerequisites
 
 
 
@@ -292,7 +292,7 @@ japanese-monastery/
 
 
 
-\### 1. Clone the repository
+### 1. Clone the repository
 
 
 
@@ -304,7 +304,7 @@ git clone https://github.com/riyankasarkar/japanese-monastery.git
 
 
 
-\### 2. Navigate to the project directory
+### 2. Navigate to the project directory
 
 
 
@@ -316,7 +316,7 @@ cd japanese-monastery
 
 
 
-\### 3. Install dependencies
+### 3. Install dependencies
 
 
 
@@ -328,7 +328,7 @@ npm install
 
 
 
-\### 4. Start the development server
+### 4. Start the development server
 
 
 
@@ -352,7 +352,7 @@ Usually:
 
 
 
-\### 5. Create a production build
+### 5. Create a production build
 
 
 
@@ -368,11 +368,11 @@ The production-ready files will be generated inside the `dist/` directory.
 
 
 
-\---
+---
 
 
 
-\## 🚀 Deployment
+## 🚀 Deployment
 
 
 
@@ -396,15 +396,15 @@ Once deployment is configured, the public website will be available at:
 
 
 
-\*\*\[THE SILENT SANCTUARY – Live Website](https://riyankasarkar.github.io/japanese-monastery/)\*\*
+**[THE SILENT SANCTUARY – Live Website](https://riyankasarkar.github.io/japanese-monastery/)**
 
 
 
-\---
+---
 
 
 
-\## 🔊 Audio \& Asset Credits
+## 🔊 Audio \& Asset Credits
 
 
 
@@ -412,15 +412,15 @@ This project uses audio and other resources to create an immersive environment.
 
 
 
-Please refer to \[CREDITS.md](CREDITS.md) for original sources, attribution and licensing information.
+Please refer to [CREDITS.md](CREDITS.md) for original sources, attribution and licensing information.
 
 
 
-\---
+---
 
 
 
-\## 🎯 Project Vision
+## 🎯 Project Vision
 
 
 
@@ -436,25 +436,25 @@ Visitors are encouraged to explore at their own pace and discover the details of
 
 
 
-\---
+---
 
 
 
-\## 👩‍💻 Author
+## 👩‍💻 Author
 
 
 
-\*\*Riyanka Sarkar\*\*
+**Riyanka Sarkar**
 
 
 
-\- GitHub: \[@riyankasarkar](https://github.com/riyankasarkar)
+\- GitHub: [@riyankasarkar](https://github.com/riyankasarkar)
 
-\- Portfolio: \[riyankasarkar.vercel.app](https://riyankasarkar.vercel.app)
+\- Portfolio: [riyankasarkar.vercel.app](https://riyankasarkar.vercel.app)
 
 
 
-\---
+---
 
 
 
