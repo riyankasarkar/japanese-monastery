@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import JapaneseRoof from './JapaneseRoof.jsx';
@@ -83,6 +83,12 @@ export default function MonasteryHall({
   // Automatically yields back to scroll control if visitor scrolls > 0.06 from toggle point.
   const manual1 = useRef({ override: null, atProgress: 0, currentOpen: 0 });
   const manual2 = useRef({ override: null, atProgress: 0, currentOpen: 0 });
+  const touchHintTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(touchHintTimerRef.current), []);
+
+  const isTouchPointer = (event) =>
+    (event.pointerType || event.nativeEvent?.pointerType) === 'touch';
 
   const toggleDoor = (doorRef, event, labelId) => {
     event.stopPropagation();
@@ -93,6 +99,26 @@ export default function MonasteryHall({
     doorRef.current.atProgress = p;
     playShojiSlide(muted);
     onInteractHover?.(labelId, nextOpen ? 'Close Shoji Doors' : 'Open Shoji Doors');
+
+    if (isTouchPointer(event)) {
+      clearTimeout(touchHintTimerRef.current);
+      touchHintTimerRef.current = setTimeout(() => onInteractHover?.(null, null), 2200);
+    }
+  };
+
+  const handleDoorPointerOver = (doorRef, event, labelId) => {
+    event.stopPropagation();
+    if (isTouchPointer(event)) return;
+    onInteractHover?.(
+      labelId,
+      doorRef.current.currentOpen > 0.5 ? 'Close Shoji Doors' : 'Open Shoji Doors'
+    );
+  };
+
+  const handleDoorPointerOut = (event) => {
+    event.stopPropagation();
+    if (isTouchPointer(event)) return;
+    onInteractHover?.(null, null);
   };
 
   // Blend scroll-driven automatic door opening smoothly with optional manual clicks.
@@ -261,44 +287,36 @@ export default function MonasteryHall({
         </mesh>
 
         {/* Interactive double sliding shoji entrance doors (scroll-driven + click to toggle!) */}
-        <mesh
+        <group
           ref={door1LeftRef}
           position={[-0.53, 1.72, 3.45]}
-          material={m.shojiDoor}
           onClick={(e) => toggleDoor(manual1, e, 'door-1f')}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            onInteractHover?.(
-              'door-1f',
-              manual1.current.currentOpen > 0.5 ? 'Close Shoji Doors' : 'Open Shoji Doors'
-            );
-          }}
-          onPointerOut={(e) => {
-            e.stopPropagation();
-            onInteractHover?.(null, null);
-          }}
+          onPointerOver={(e) => handleDoorPointerOver(manual1, e, 'door-1f')}
+          onPointerOut={handleDoorPointerOut}
         >
-          <planeGeometry args={[1.08, 2.86]} />
-        </mesh>
-        <mesh
+          <mesh material={m.shojiDoor}>
+            <planeGeometry args={[1.08, 2.86]} />
+          </mesh>
+          <mesh>
+            <boxGeometry args={[1.24, 3.0, 0.12]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+          </mesh>
+        </group>
+        <group
           ref={door1RightRef}
           position={[0.53, 1.72, 3.45]}
-          material={m.shojiDoor}
           onClick={(e) => toggleDoor(manual1, e, 'door-1f')}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            onInteractHover?.(
-              'door-1f',
-              manual1.current.currentOpen > 0.5 ? 'Close Shoji Doors' : 'Open Shoji Doors'
-            );
-          }}
-          onPointerOut={(e) => {
-            e.stopPropagation();
-            onInteractHover?.(null, null);
-          }}
+          onPointerOver={(e) => handleDoorPointerOver(manual1, e, 'door-1f')}
+          onPointerOut={handleDoorPointerOut}
         >
-          <planeGeometry args={[1.08, 2.86]} />
-        </mesh>
+          <mesh material={m.shojiDoor}>
+            <planeGeometry args={[1.08, 2.86]} />
+          </mesh>
+          <mesh>
+            <boxGeometry args={[1.24, 3.0, 0.12]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+          </mesh>
+        </group>
         <mesh position={[0, 3.22, 3.49]} material={m.cedarTrim}>
           <boxGeometry args={[2.2, 0.12, 0.12]} />
         </mesh>
@@ -501,44 +519,36 @@ export default function MonasteryHall({
           </mesh>
 
           {/* Interactive double sliding shoji balcony doors (scroll-driven + click to toggle!) */}
-          <mesh
+          <group
             ref={door2LeftRef}
             position={[-0.43, 1.38, 2.5]}
-            material={m.shojiDoor}
             onClick={(e) => toggleDoor(manual2, e, 'door-2f')}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              onInteractHover?.(
-                'door-2f',
-                manual2.current.currentOpen > 0.5 ? 'Close Shoji Doors' : 'Open Shoji Doors'
-              );
-            }}
-            onPointerOut={(e) => {
-              e.stopPropagation();
-              onInteractHover?.(null, null);
-            }}
+            onPointerOver={(e) => handleDoorPointerOver(manual2, e, 'door-2f')}
+            onPointerOut={handleDoorPointerOut}
           >
-            <planeGeometry args={[0.88, 2.08]} />
-          </mesh>
-          <mesh
+            <mesh material={m.shojiDoor}>
+              <planeGeometry args={[0.88, 2.08]} />
+            </mesh>
+            <mesh>
+              <boxGeometry args={[1.04, 2.24, 0.12]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+            </mesh>
+          </group>
+          <group
             ref={door2RightRef}
             position={[0.43, 1.38, 2.5]}
-            material={m.shojiDoor}
             onClick={(e) => toggleDoor(manual2, e, 'door-2f')}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              onInteractHover?.(
-                'door-2f',
-                manual2.current.currentOpen > 0.5 ? 'Close Shoji Doors' : 'Open Shoji Doors'
-              );
-            }}
-            onPointerOut={(e) => {
-              e.stopPropagation();
-              onInteractHover?.(null, null);
-            }}
+            onPointerOver={(e) => handleDoorPointerOver(manual2, e, 'door-2f')}
+            onPointerOut={handleDoorPointerOut}
           >
-            <planeGeometry args={[0.88, 2.08]} />
-          </mesh>
+            <mesh material={m.shojiDoor}>
+              <planeGeometry args={[0.88, 2.08]} />
+            </mesh>
+            <mesh>
+              <boxGeometry args={[1.04, 2.24, 0.12]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+            </mesh>
+          </group>
 
           {/* Warm glowing upper gallery side/flanking shoji windows */}
           {[-2.4, 2.4].map((bx, idx) => (

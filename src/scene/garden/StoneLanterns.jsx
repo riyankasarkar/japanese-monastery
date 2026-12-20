@@ -6,7 +6,7 @@ import { useSanctuaryMaterials } from '../architecture/useSanctuaryMaterials.js'
 
 // Multi-part carved granite Japanese stone lanterns (tachidōrō & yukimi-dōrō)
 // with gentle warm flickering amber candle cores.
-export default function StoneLanterns({ castShadow = true }) {
+export default function StoneLanterns({ castShadow = true, enableSecondaryLights = true }) {
   const m = useSanctuaryMaterials();
   const flameRefs = useRef([]);
 
@@ -139,20 +139,24 @@ export default function StoneLanterns({ castShadow = true }) {
         decay={1.8}
         position={[0.8, 3.3, -2.9]}
       />
-      <pointLight
-        color={NIGHT_THEME.lanternGlow}
-        intensity={8.5}
-        distance={12}
-        decay={1.8}
-        position={[6.2, 1.35, 3.6]}
-      />
-      <pointLight
-        color={NIGHT_THEME.lanternGlow}
-        intensity={8.0}
-        distance={12}
-        decay={1.8}
-        position={[-2.15, 1.9, 6.8]}
-      />
+      {enableSecondaryLights && (
+        <>
+          <pointLight
+            color={NIGHT_THEME.lanternGlow}
+            intensity={8.5}
+            distance={12}
+            decay={1.8}
+            position={[6.2, 1.35, 3.6]}
+          />
+          <pointLight
+            color={NIGHT_THEME.lanternGlow}
+            intensity={8.0}
+            distance={12}
+            decay={1.8}
+            position={[-2.15, 1.9, 6.8]}
+          />
+        </>
+      )}
     </group>
   );
 }

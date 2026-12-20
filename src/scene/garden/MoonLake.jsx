@@ -95,6 +95,9 @@ function buildMoonLakeGeometry() {
 export default function MoonLake({
   pondReflection = true,
   reflectionRes = 384,
+  sprayCount = 28,
+  splashCount = 36,
+  lakeFireflyCount = 32,
   castShadow = true,
 }) {
   const { center, waterY } = LANDMARKS.moonLake;
@@ -105,6 +108,9 @@ export default function MoonLake({
 
   const lakeGeo = useMemo(() => buildMoonLakeGeometry(), []);
   const normalMap = useMemo(() => createWaterNormalTexture(), []);
+  const normalScale = useMemo(() => new THREE.Vector2(0.045, 0.045), []);
+  const tmpCamDir = useMemo(() => new THREE.Vector3(), []);
+  const tmpToLake = useMemo(() => new THREE.Vector3(), []);
   const waterfallTex = useMemo(() => createWaterfallTexture(), []);
   const waterfallFastTex = useMemo(() => {
     const clone = waterfallTex.clone();
@@ -249,7 +255,7 @@ export default function MoonLake({
   // Rising mist puffs floating gently upward from the waterfall impact zone.
   const sprayPuffs = useMemo(() => {
     const rand = createSeededRandom(7211);
-    return Array.from({ length: 28 }, () => ({
+    return Array.from({ length: sprayCount }, () => ({
       x: (rand() - 0.5) * 14.0,
       baseY: 0.4 + rand() * 1.4,
       z: 0.8 + rand() * 3.8,
@@ -257,12 +263,12 @@ export default function MoonLake({
       phase: rand() * Math.PI * 2,
       speed: 0.45 + rand() * 0.5,
     }));
-  }, []);
+  }, [sprayCount]);
 
   // Physical outward-and-downward splash droplets arcing from the base impact zone under gravity.
   const splashDrops = useMemo(() => {
     const rand = createSeededRandom(7417);
-    return Array.from({ length: 36 }, () => ({
+    return Array.from({ length: splashCount }, () => ({
       startX: (rand() - 0.5) * 12.2,
       startY: 0.55 + rand() * 0.65,
       startZ: 0.35 + rand() * 0.8,
@@ -273,21 +279,36 @@ export default function MoonLake({
       phase: rand() * 1.2,
       size: 0.09 + rand() * 0.09,
     }));
-  }, []);
+  }, [splashCount]);
 
   // Magical lakeside fireflies floating above the bridge, pavilion & blossoms.
   const lakeFireflies = useMemo(() => {
     const rand = createSeededRandom(8221);
-    return Array.from({ length: 32 }, () => ({
+    return Array.from({ length: lakeFireflyCount }, () => ({
       cx: 50 + rand() * 24,
       cz: -8 + rand() * 22,
       baseY: 1.0 + rand() * 3.2,
       phase: rand() * Math.PI * 2,
       speed: 0.35 + rand() * 0.4,
     }));
-  }, []);
+  }, [lakeFireflyCount]);
 
   useFrame((state, delta) => {
+    // Skip planar Reflector.onBeforeRender when Moon Lake is far away or behind the camera.
+    if (reflectorObj) {
+      const cam = state.camera;
+      tmpToLake.set(center[0] - cam.position.x, waterY - cam.position.y, center[2] - cam.position.z);
+      const dist = tmpToLake.length();
+      if (dist < 22) {
+        reflectorObj.visible = true;
+      } else if (dist > 68) {
+        reflectorObj.visible = false;
+      } else {
+        cam.getWorldDirection(tmpCamDir);
+        reflectorObj.visible = tmpToLake.divideScalar(dist).dot(tmpCamDir) > -0.2;
+      }
+    }
+
     const step = Math.min(delta, 0.05);
     normalMap.offset.x += step * 0.015;
     normalMap.offset.y += step * 0.01;
@@ -396,7 +417,7 @@ export default function MoonLake({
         <meshStandardMaterial
           color={pondReflection ? '#06132b' : '#0a1e3e'}
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(0.045, 0.045)}
+          normalScale={normalScale}
           roughness={pondReflection ? 0.06 : 0.14}
           metalness={pondReflection ? 0.16 : 0.62}
           transparent={pondReflection}
@@ -664,11 +685,19 @@ export default function MoonLake({
           <ringGeometry args={[2.6, 6.8, 28]} />
           <meshBasicMaterial color="#b8dafc" transparent opacity={0.32} depthWrite={false} />
         </mesh>
-        <instancedMesh ref={splashDropsRef} args={[null, null, splashDrops.length]}>
+        <instancedMesh
+          key={`splash-drops-${splashDrops.length}`}
+          ref={splashDropsRef}
+          args={[null, null, splashDrops.length]}
+        >
           <sphereGeometry args={[1, 6, 6]} />
           <meshBasicMaterial color="#e8f4ff" transparent opacity={0.78} />
         </instancedMesh>
-        <instancedMesh ref={sprayRef} args={[null, null, sprayPuffs.length]}>
+        <instancedMesh
+          key={`spray-puffs-${sprayPuffs.length}`}
+          ref={sprayRef}
+          args={[null, null, sprayPuffs.length]}
+        >
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial
             map={mistTex}
@@ -727,7 +756,11 @@ export default function MoonLake({
       </group>
 
       {/* Magical glowing lakeside fireflies */}
-      <instancedMesh ref={fireflyRef} args={[null, null, lakeFireflies.length]}>
+      <instancedMesh
+        key={`lake-fireflies-${lakeFireflies.length}`}
+        ref={fireflyRef}
+        args={[null, null, lakeFireflies.length]}
+      >
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial
           map={fireflyTex}

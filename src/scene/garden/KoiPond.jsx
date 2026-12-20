@@ -37,6 +37,9 @@ export default function KoiPond({ pondReflection = true, reflectionRes = 384 }) 
 
   const waterGeo = useMemo(() => buildPondShapeGeometry(), []);
   const normalMap = useMemo(() => createWaterNormalTexture(), []);
+  const normalScale = useMemo(() => new THREE.Vector2(0.055, 0.055), []);
+  const tmpCamDir = useMemo(() => new THREE.Vector3(), []);
+  const tmpToPond = useMemo(() => new THREE.Vector3(), []);
   const [reflectorObj, setReflectorObj] = useState(null);
   const koiRefs = useRef([]);
 
@@ -140,7 +143,22 @@ export default function KoiPond({ pondReflection = true, reflectionRes = 384 }) 
   );
 
   // Subtle continuous ripple scroll + peaceful koi swimming directly on refs (zero GC).
+  // Also skips planar Reflector.onBeforeRender when the pond is far away or behind the camera.
   useFrame((state, delta) => {
+    if (reflectorObj) {
+      const cam = state.camera;
+      tmpToPond.set(pond.x - cam.position.x, waterY - cam.position.y, pond.z - cam.position.z);
+      const dist = tmpToPond.length();
+      if (dist < 15) {
+        reflectorObj.visible = true;
+      } else if (dist > 62) {
+        reflectorObj.visible = false;
+      } else {
+        cam.getWorldDirection(tmpCamDir);
+        reflectorObj.visible = tmpToPond.divideScalar(dist).dot(tmpCamDir) > -0.25;
+      }
+    }
+
     const step = Math.min(delta, 0.05);
     normalMap.offset.x += step * 0.012;
     normalMap.offset.y += step * 0.008;
@@ -176,7 +194,7 @@ export default function KoiPond({ pondReflection = true, reflectionRes = 384 }) 
         <meshStandardMaterial
           color={pondReflection ? '#061229' : '#0b1e3b'}
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(0.055, 0.055)}
+          normalScale={normalScale}
           roughness={pondReflection ? 0.06 : 0.14}
           metalness={pondReflection ? 0.14 : 0.62}
           transparent={pondReflection}

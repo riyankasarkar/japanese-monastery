@@ -35,6 +35,8 @@ export default function BellPavilion({
 
   const handlePointerOver = (event) => {
     event.stopPropagation();
+    const pointerType = event.pointerType || event.nativeEvent?.pointerType;
+    if (pointerType === 'touch') return;
     const cooling = performance.now() - swingState.current.lastStrikeMs < BELL_COOLDOWN_MS;
     onInteractHover?.('bell', cooling ? 'Resonating…' : 'Ring the Bell');
   };
@@ -143,6 +145,11 @@ export default function BellPavilion({
         {/* Gold strike rim */}
         <mesh position={[0, -1.96, 0]} rotation={[Math.PI * 0.5, 0, 0]} material={m.goldAccent}>
           <torusGeometry args={[0.56, 0.04, 6, 16]} />
+        </mesh>
+        {/* Invisible expanded touch hit cylinder (keeps visible bell geometry unchanged) */}
+        <mesh position={[0, -1.25, 0]}>
+          <cylinderGeometry args={[0.82, 0.88, 1.95, 10]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
         </mesh>
         {/* Expanding golden acoustic shimmer ring visible during strike */}
         <mesh

@@ -67,6 +67,10 @@ function QualityApplier({ quality, moonLightRef }) {
         bambooCulms: quality.bambooCulms,
         petalCount: quality.petalCount,
         starCount: quality.starCount,
+        sprayCount: quality.sprayCount,
+        splashCount: quality.splashCount,
+        lakeFireflyCount: quality.lakeFireflyCount,
+        enableSecondaryLights: quality.enableSecondaryLights,
         exposure: gl.toneMappingExposure,
       }),
       getAudio: () => getAudioDebugState(),
@@ -81,6 +85,7 @@ export default function SceneShell({
   quality,
   scrollProgress,
   scrollProgressRef,
+  rawScrollProgressRef = null,
   exploreMode,
   activeActIndex,
   muted = false,
@@ -190,7 +195,7 @@ export default function SceneShell({
         decay={1.7}
         position={[0.8, 9.8, -7.0]}
       />
-      {/* Warm pagoda & bell pavilion accent glows */}
+      {/* Warm pagoda & optional bell pavilion accent glows */}
       <pointLight
         color={NIGHT_THEME.amberSoft}
         intensity={22}
@@ -198,13 +203,15 @@ export default function SceneShell({
         decay={1.8}
         position={[-13.4, 6.2, -9.2]}
       />
-      <pointLight
-        color={NIGHT_THEME.amberSoft}
-        intensity={14}
-        distance={14}
-        decay={1.8}
-        position={[12.0, 3.8, -6.8]}
-      />
+      {quality.enableSecondaryLights && (
+        <pointLight
+          color={NIGHT_THEME.amberSoft}
+          intensity={14}
+          distance={14}
+          decay={1.8}
+          position={[12.0, 3.8, -6.8]}
+        />
+      )}
 
       {/* Atmosphere & Distant Backdrop */}
       <NightSkyDome starCount={quality.starCount} />
@@ -250,15 +257,22 @@ export default function SceneShell({
       <SecretFlowerGarden
         density={quality.flowerDensity}
         butterflyCount={quality.butterflyCount}
+        enableSecondaryLights={quality.enableSecondaryLights}
         castShadow={quality.shadows}
       />
       <MoonLake
         pondReflection={quality.pondReflection}
         reflectionRes={quality.lakeReflectionRes}
+        sprayCount={quality.sprayCount}
+        splashCount={quality.splashCount}
+        lakeFireflyCount={quality.lakeFireflyCount}
         castShadow={quality.shadows}
       />
       <StoneBridge castShadow={quality.shadows} />
-      <StoneLanterns castShadow={quality.shadows} />
+      <StoneLanterns
+        castShadow={quality.shadows}
+        enableSecondaryLights={quality.enableSecondaryLights}
+      />
 
       {/* Forest, Bamboo & Cherry Blossoms */}
       <CedarForest count={quality.cedarCount} castShadow={quality.shadows} />
@@ -269,6 +283,7 @@ export default function SceneShell({
       <CameraRig
         scrollProgress={scrollProgress}
         scrollProgressRef={scrollProgressRef}
+        rawScrollProgressRef={rawScrollProgressRef}
         exploreMode={exploreMode}
         activeActIndex={activeActIndex}
       />

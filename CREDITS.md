@@ -25,7 +25,7 @@ All audio files are stored locally inside `public/audio/` with verified free lic
 | `candle-light.wav` | Matchbox scratch & candle ignition foley | Generated locally in-repo (PCM WAV) | Project | CC0 / Original |
 | `candle-blow.wav` | Soft candle blow-out puff foley | Generated locally in-repo (PCM WAV) | Project | CC0 / Original |
 
-*Note: `.ogg` (Ogg Vorbis) is supported natively in Chrome, Edge, and Firefox on Windows.*
+*Note: Universal `.mp3` transcodes (128 kbps, 44.1 kHz, created locally offline via VLC from the same recordings above) sit alongside each `.ogg` file in `public/audio/` for iOS Safari / WebKit compatibility. `.wav` candle foley is natively supported on all browsers.*
 
 ## Open-Source Libraries
 - **React** & **React DOM** — MIT License

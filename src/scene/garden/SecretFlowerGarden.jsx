@@ -156,6 +156,7 @@ function WisteriaPergola({ x, z, rotY = 0, wisteriaTex, seed = 11 }) {
 export default function SecretFlowerGarden({
   density = 0.78,
   butterflyCount = 18,
+  enableSecondaryLights = true,
   castShadow = true,
 }) {
   const m = useSanctuaryMaterials();
@@ -620,7 +621,7 @@ export default function SecretFlowerGarden({
       <GardenLantern x={41.4} z={5.4} castShadow={castShadow} />
       <GardenLantern x={45.2} z={-0.4} castShadow={castShadow} />
 
-      {/* Warm golden & lilac garden lighting pools (lean: 2 lights total!) */}
+      {/* Warm golden & optional lilac garden lighting pools */}
       <pointLight
         color={NIGHT_THEME.lanternGlow}
         intensity={22}
@@ -628,13 +629,15 @@ export default function SecretFlowerGarden({
         decay={1.5}
         position={[27.8, 3.6, 4.2]}
       />
-      <pointLight
-        color="#d7baff"
-        intensity={16}
-        distance={22}
-        decay={1.5}
-        position={[37.8, 3.9, 2.2]}
-      />
+      {enableSecondaryLights && (
+        <pointLight
+          color="#d7baff"
+          intensity={16}
+          distance={22}
+          decay={1.5}
+          position={[37.8, 3.9, 2.2]}
+        />
+      )}
 
       {/* Framing cherry blossom sakura trees */}
       {[

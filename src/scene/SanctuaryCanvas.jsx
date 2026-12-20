@@ -28,8 +28,9 @@ class CanvasErrorBoundary extends Component {
 
 export default function SanctuaryCanvas({
   quality,
-  scrollProgress,
+  scrollProgress = 0,
   scrollProgressRef,
+  rawScrollProgressRef = null,
   exploreMode,
   activeActIndex,
   muted = false,
@@ -88,6 +89,7 @@ export default function SanctuaryCanvas({
       className={`canvas-wrapper ${isInteractiveHover ? 'is-pointer' : ''}`}
       aria-label="Interactive 3D Japanese mountain monastery"
       onWheel={handleWheelCapture}
+      style={exploreMode ? { touchAction: 'none', overscrollBehavior: 'none' } : undefined}
     >
       <CanvasErrorBoundary onError={onWebGLError}>
         <Canvas
@@ -111,6 +113,7 @@ export default function SanctuaryCanvas({
             quality={quality}
             scrollProgress={scrollProgress}
             scrollProgressRef={scrollProgressRef}
+            rawScrollProgressRef={rawScrollProgressRef}
             exploreMode={exploreMode}
             activeActIndex={activeActIndex}
             muted={muted}

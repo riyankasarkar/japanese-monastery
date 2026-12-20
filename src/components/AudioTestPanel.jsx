@@ -60,7 +60,12 @@ export default function AudioTestPanel({ muted, onRequestUnmute }) {
         <aside className="audio-lab-panel" aria-label="Developer audio diagnostics">
           <div className="audio-lab-head">
             <span>Audio Test Panel</span>
-            <button type="button" className="audio-lab-close" onClick={() => setOpen(false)}>
+            <button
+              type="button"
+              className="audio-lab-close"
+              onClick={() => setOpen(false)}
+              aria-label="Close audio test panel"
+            >
               &times;
             </button>
           </div>

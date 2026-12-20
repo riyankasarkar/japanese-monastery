@@ -14,24 +14,43 @@ import AudioTestPanel from './components/AudioTestPanel.jsx';
 import LoadingScreen from './components/LoadingScreen.jsx';
 import WebGLFallback from './components/WebGLFallback.jsx';
 
+// Select LOW automatically on low-memory or compact mobile devices ONLY when the user has
+// not already saved a quality preference in localStorage.
+function detectDefaultQuality() {
+  if (typeof window === 'undefined') return PERFORMANCE_CONFIG.defaultQuality;
+  const lowMemory =
+    typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4;
+  const isCompactTouch =
+    window.matchMedia?.('(pointer: coarse)').matches && window.innerWidth <= 768;
+  const lowCoreMobile =
+    typeof navigator.hardwareConcurrency === 'number' &&
+    navigator.hardwareConcurrency <= 4 &&
+    window.innerWidth <= 900;
+  if (lowMemory || isCompactTouch || lowCoreMobile) {
+    return 'low';
+  }
+  return PERFORMANCE_CONFIG.defaultQuality;
+}
+
 export default function App() {
   const [webglIssue, setWebglIssue] = useState(null);
   const [sceneReady, setSceneReady] = useState(false);
   const [qualityId, setQualityId] = useState(() => {
     try {
       const saved = window.localStorage.getItem('sanctuary-quality');
-      return saved && QUALITY_PRESETS[saved] ? saved : PERFORMANCE_CONFIG.defaultQuality;
+      return saved && QUALITY_PRESETS[saved] ? saved : detectDefaultQuality();
     } catch {
-      return PERFORMANCE_CONFIG.defaultQuality;
+      return detectDefaultQuality();
     }
   });
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeActIndex, setActiveActIndex] = useState(0);
   const [exploreMode, setExploreMode] = useState(false);
   // Start muted so background ambience ONLY begins after visitor explicitly enables Sound ON.
   const [muted, setMuted] = useState(true);
   const [interactHint, setInteractHint] = useState(null);
   const scrollProgressRef = useRef(0);
+  const rawScrollProgressRef = useRef(0);
+  const activeActIndexRef = useRef(0);
   const hintClearTimer = useRef(null);
 
   const quality = QUALITY_PRESETS[qualityId] || QUALITY_PRESETS.medium;
@@ -65,17 +84,21 @@ export default function App() {
     };
   }, [exploreMode]);
 
-  // Passive scroll listener mapping window scroll offset to [0..1] across the 5 camera acts.
+  // Passive scroll listener writing directly to a ref so scrolling NEVER re-renders React per frame.
+  // activeActIndex state updates ONLY when the visitor actually crosses into a different stage.
   useEffect(() => {
     const updateScroll = () => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll <= 0) {
-        setScrollProgress(0);
-        setActiveActIndex(0);
+        rawScrollProgressRef.current = 0;
+        if (activeActIndexRef.current !== 0) {
+          activeActIndexRef.current = 0;
+          setActiveActIndex(0);
+        }
         return;
       }
       const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      setScrollProgress(p);
+      rawScrollProgressRef.current = p;
       // Swell waterfall ambience smoothly as visitor approaches Moon Lake (0.78) & Waterfall (1.0).
       const wfLevel = Math.max(0, Math.min(1, (p - 0.62) / 0.35));
       setWaterfallProximity(wfLevel);
@@ -89,7 +112,10 @@ export default function App() {
           nearest = idx;
         }
       });
-      setActiveActIndex(nearest);
+      if (nearest !== activeActIndexRef.current) {
+        activeActIndexRef.current = nearest;
+        setActiveActIndex(nearest);
+      }
     };
 
     updateScroll();
@@ -180,8 +206,8 @@ export default function App() {
     <main className="app-shell">
       <SanctuaryCanvas
         quality={quality}
-        scrollProgress={scrollProgress}
         scrollProgressRef={scrollProgressRef}
+        rawScrollProgressRef={rawScrollProgressRef}
         exploreMode={exploreMode}
         activeActIndex={activeActIndex}
         muted={muted}

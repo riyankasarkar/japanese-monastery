@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { NIGHT_THEME } from '../../config/sceneConfig.js';
@@ -75,21 +75,32 @@ export default function MonasteryInterior({
   const bowlWaveRef = useRef(null);
   const bowlState = useRef({ active: false, elapsed: 0, lastStrikeMs: 0 });
   const flameScales = useRef([1, 1]);
+  const touchHintTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(touchHintTimerRef.current), []);
+
+  const isTouchPointer = (event) =>
+    (event.pointerType || event.nativeEvent?.pointerType) === 'touch';
 
   const litCount = (candlesLit[0] ? 1 : 0) + (candlesLit[1] ? 1 : 0);
 
   const handleToggleCandle = (idx, event) => {
     event.stopPropagation();
+    const nextLit = !candlesLit[idx];
     setCandlesLit((prev) => {
       const next = [...prev];
-      next[idx] = !next[idx];
-      playCandleToggle(next[idx], muted);
-      onInteractHover?.(
-        `candle-${idx}`,
-        next[idx] ? 'Extinguish Candle' : 'Light the Candle'
-      );
+      next[idx] = nextLit;
       return next;
     });
+    playCandleToggle(nextLit, muted);
+    onInteractHover?.(
+      `candle-${idx}`,
+      nextLit ? 'Extinguish Candle' : 'Light the Candle'
+    );
+    if (isTouchPointer(event)) {
+      clearTimeout(touchHintTimerRef.current);
+      touchHintTimerRef.current = setTimeout(() => onInteractHover?.(null, null), 2200);
+    }
   };
 
   const handleBowlClick = (event) => {
@@ -101,6 +112,10 @@ export default function MonasteryInterior({
     bowlState.current.elapsed = 0;
     playSingingBowl(muted);
     onInteractHover?.('bowl', 'Resonating…');
+    if (isTouchPointer(event)) {
+      clearTimeout(touchHintTimerRef.current);
+      touchHintTimerRef.current = setTimeout(() => onInteractHover?.(null, null), 2200);
+    }
   };
 
   // Smooth flame flicker, smooth candle light modulation (reusing ONE light!), and singing bowl shimmer.
@@ -257,6 +272,7 @@ export default function MonasteryInterior({
               onClick={(e) => handleToggleCandle(idx, e)}
               onPointerOver={(e) => {
                 e.stopPropagation();
+                if (isTouchPointer(e)) return;
                 onInteractHover?.(
                   `candle-${idx}`,
                   candlesLit[idx] ? 'Extinguish Candle' : 'Light the Candle'
@@ -264,6 +280,7 @@ export default function MonasteryInterior({
               }}
               onPointerOut={(e) => {
                 e.stopPropagation();
+                if (isTouchPointer(e)) return;
                 onInteractHover?.(null, null);
               }}
             >
@@ -282,6 +299,11 @@ export default function MonasteryInterior({
               >
                 <coneGeometry args={[0.036, 0.095, 8]} />
               </mesh>
+              {/* Invisible non-overlapping expanded touch hit cylinder (visible candle unchanged) */}
+              <mesh position={[0, 0.32, -0.02]}>
+                <cylinderGeometry args={[idx === 1 ? 0.21 : 0.24, idx === 1 ? 0.21 : 0.24, 0.86, 8]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+              </mesh>
             </group>
           ))}
 
@@ -291,16 +313,23 @@ export default function MonasteryInterior({
             onClick={handleBowlClick}
             onPointerOver={(e) => {
               e.stopPropagation();
+              if (isTouchPointer(e)) return;
               const cooling = performance.now() - bowlState.current.lastStrikeMs < 1400;
               onInteractHover?.('bowl', cooling ? 'Resonating…' : 'Ring Singing Bowl');
             }}
             onPointerOut={(e) => {
               e.stopPropagation();
+              if (isTouchPointer(e)) return;
               onInteractHover?.(null, null);
             }}
           >
             <mesh ref={bowlRef} material={m.goldAccent}>
               <cylinderGeometry args={[0.11, 0.075, 0.12, 14]} />
+            </mesh>
+            {/* Invisible expanded touch hit sphere separated cleanly from the right candlestick */}
+            <mesh position={[0, 0.06, 0.05]}>
+              <sphereGeometry args={[0.19, 10, 8]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
             </mesh>
             <mesh
               ref={bowlWaveRef}
